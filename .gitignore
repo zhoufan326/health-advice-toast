@@ -1,0 +1,44 @@
+# CMake / MSVC
+/build/
+/out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.vcxproj
+*.vcxproj.filters
+*.sln
+*.user
+*.suo
+*.opensdf
+*.sdf
+
+# Build artifacts
+*.obj
+*.pch
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.exe
+*.res
+*.tlog
+*.lastbuildstate
+*.recipe
+*.idb
+*.ipdb
+
+# Local screenshots / verification images (not part of the app)
+*.png
+!resources/**/*.png
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.vs/
+.idea/
+*.swp

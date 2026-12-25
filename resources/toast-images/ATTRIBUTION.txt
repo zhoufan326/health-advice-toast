@@ -1,0 +1,14 @@
+分组通知插图来自 OpenMoji（https://openmoji.org），许可证：CC BY-SA 4.0。
+
+All emojis designed by OpenMoji – the open-source emoji and icon project. License: CC BY-SA 4.0
+
+文件名与含义：
+  diet.png     — 饮食建议（绿叶沙拉 U+1F957）
+  sleep.png    — 睡眠（睡脸 U+1F634）
+  checkup.png  — 体检预防（听诊器 U+1FA7A）
+  hygiene.png  — 卫生习惯（香皂 U+1F9FC）
+  mood.png     — 情绪心理（太阳脸 U+1F31E）
+  fitness.png  — 健身减脂（肌肉 U+1F4AA）
+  screen.png   — 用眼与久坐（笔记本电脑 U+1F4BB）
+
+源文件自 jsDelivr 上的 hfg-gmuend/openmoji@15.1.0（618×618 PNG）。
