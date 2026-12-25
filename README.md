@@ -1,22 +1,62 @@
 # health-advice-toast
 
-Windows tray app that sends **health habit reminders** via native Toast notifications (中文界面：**健康建议**).
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-一个用 **现代 C++23** 写的 Win32 托盘小程序，也是给新手看的教学示例：文件少、注释多、不过度封装。
+A lightweight **Windows system-tray** app that nudges you toward healthier habits using native **Windows Toast** notifications. UI language: **简体中文**（应用名：**健康建议**）。
 
-## 程序做什么
+Built with **modern C++23** and plain Win32 — few files, readable structure, suitable as a small learning project.
 
-- 常驻系统托盘，没有主窗口
-- **久坐**：连续使用电脑约 50 分钟后提醒出门活动；空闲约 5 分钟后重新计时
-- **学习/爱好**：每天约 15:00 提醒一次
-- **分组建议**：饮食、睡眠、体检预防、卫生习惯、情绪心理、健身减脂、用眼与久坐，通知标题标明分组
-- **轮动提醒**：左键托盘或定时自动弹出，在已开启分组间轮询，每次两条；间隔可选 3～120 分钟，每个自然半小时优先展示用眼建议
-- **早睡**：22:30 之后若仍在使用电脑，提醒一次早点休息
-- 托盘左键：在已开启分组间轮动，每次两条建议
-- 托盘右键：简约绿色自绘菜单，含 **立即换下一条**、**建议分组**（勾选开启）、**轮动提醒**（自动开关与间隔）、自启动、暂停、退出
-- 通知使用 Windows Toast：开始菜单快捷方式登记 AppUserModelID，标题栏显示 logo 和「健康建议」；轮动建议按分组在正文下方显示配图（OpenMoji，见 `resources/toast-images/ATTRIBUTION.txt`）
+## Features
 
-配置文件（可手改）：`%APPDATA%\AimHighKeepOn\settings.ini`
+| Area | Behavior |
+|------|----------|
+| **Sit break** | After ~50 minutes of active PC use, remind you to move; resets after ~5 minutes idle |
+| **Learn / hobby** | Once per day around 15:00 |
+| **Sleep** | After 22:30, if still active, remind once to wind down |
+| **Tip groups** | Diet, sleep, checkups, hygiene, mood, fitness, screen & sitting — each toast shows the group title |
+| **Rotation** | Left-click tray or timed auto-rotation through enabled groups, **2 tips per popup** |
+| **Rotation interval** | 3, 5, 10, 15, 30, 45, 60, 90, or 120 minutes; each calendar half-hour, the **first** auto rotation prefers **eye / screen** tips |
+| **Tray menu** | Custom green menu: next tips, toggle groups, rotation settings, autostart, pause, quit |
+
+Toasts use a registered **AppUserModelID** (Start Menu shortcut) so notifications show the app name and icon. Rotating tips can include OpenMoji illustrations — see [`resources/toast-images/ATTRIBUTION.txt`](resources/toast-images/ATTRIBUTION.txt).
+
+## Screenshots
+
+Run the app and check the notification center; tray uses a leaf icon in the overflow area on Windows 11 (`^`).
+
+## Requirements
+
+- Windows 10/11
+- [Visual Studio](https://visualstudio.microsoft.com/) with **Desktop development with C++**
+- **CMake** 3.20+ (bundled with VS or on `PATH`)
+- **Windows SDK** with **C++/WinRT** headers (`cppwinrt`)
+
+## Build
+
+From the repository root:
+
+```powershell
+cmake -S . -B build -G "Visual Studio 18 2026" -A x64
+cmake --build build --config Release
+```
+
+Output:
+
+`build/Release/AimHighKeepOn.exe`
+
+Post-build copies `resources/toast-images/` next to the executable. Keep `AimHighKeepOn.exe` and the `toast-images` folder together.
+
+If `AimHighKeepOn.exe` is running, stop it before linking (file lock).
+
+## Run
+
+1. Start `AimHighKeepOn.exe`.
+2. Find **健康建议** in the tray (possibly under hidden icons).
+3. **Left-click** — next rotating tips. **Right-click** — settings menu.
+
+## Configuration
+
+File: `%APPDATA%\AimHighKeepOn\settings.ini` (created on first run; editable while the app is closed).
 
 ```ini
 sit_minutes=50
@@ -35,59 +75,52 @@ tips_group_fitness=true
 tips_group_screen=true
 tips_rotation_auto=false
 tips_rotation_minutes=60
-tips_next_index_diet=0
-tips_next_index_sleep=0
-tips_next_index_checkup=0
-tips_next_index_hygiene=0
-tips_next_index_mood=0
-tips_next_index_fitness=0
-tips_next_index_screen=0
 ```
 
-## 建议的阅读顺序
+Enable `tips_rotation_auto=true` and set `tips_rotation_minutes` to one of the supported intervals above.
 
-1. [`src/main.cpp`](src/main.cpp) — 程序入口、`WM_TIMER`、消息循环
-2. [`src/tray.cpp`](src/tray.cpp) — `Shell_NotifyIcon`、托盘菜单、Windows Toast
-3. [`src/identity.cpp`](src/identity.cpp) — 进程 AUMID、中文显示名、开始菜单快捷方式
-4. [`src/menu.cpp`](src/menu.cpp) — 自绘右键菜单的窗口与输入
-5. [`src/menu_draw.cpp`](src/menu_draw.cpp) — 圆角、阴影、绿色悬停与勾选
-6. [`src/reminder.cpp`](src/reminder.cpp) — 久坐、学习、早睡提醒，以及空闲检测
-7. [`src/tips.cpp`](src/tips.cpp) — 分组建议与轮动逻辑
-8. [`src/autostart.cpp`](src/autostart.cpp) — 注册表 `Run` 键
-9. [`src/settings.cpp`](src/settings.cpp) — 简单 `key=value` 读写
+## Project layout
 
-## 指针与内存约定（教学重点）
-
-- 业务代码尽量用 **值类型**、`std::wstring`、`std::optional`、`std::chrono`，不用 `new` / `delete`。
-- Win32 是 C 接口，调用时经常要写 `Shell_NotifyIcon(NIM_ADD, &nid)`：这里的 `&` 只是把**栈上局部变量**的地址传给系统，函数返回后这块内存就不再生效了；**不是**「用裸指针管理堆内存」。
-- `HWND`、`HICON`、`HMENU` 是系统句柄，在创建它的函数里或 `WM_DESTROY` 里配对释放即可。
-- 本项目没有堆上长期对象，因此**没有使用** `std::unique_ptr`；以后若扩展出真正的堆资源，再引入智能指针。
-
-## 编译（Visual Studio 2026 + CMake）
-
-需要已安装 **使用 C++ 的桌面开发**，并保证 `cmake` 在 PATH 中（或用「x64 Native Tools Command Prompt」）。
-
-```powershell
-cmake -S . -B build -G "Visual Studio 18 2026" -A x64
-cmake --build build --config Release
+```
+src/           Application code
+resources/     Icons, RC, toast images
+scripts/       Helper scripts (e.g. icon generation)
+CMakeLists.txt
 ```
 
-生成的可执行文件：
+## Code walkthrough (建议阅读顺序)
 
-`build/Release/AimHighKeepOn.exe`
+1. [`src/main.cpp`](src/main.cpp) — entry, `WM_TIMER`, message loop  
+2. [`src/tray.cpp`](src/tray.cpp) — `Shell_NotifyIcon`, menu, toasts  
+3. [`src/identity.cpp`](src/identity.cpp) — AUMID, display name, Start Menu shortcut  
+4. [`src/menu.cpp`](src/menu.cpp) / [`src/menu_draw.cpp`](src/menu_draw.cpp) — custom tray menu  
+5. [`src/reminder.cpp`](src/reminder.cpp) — sit / learn / sleep reminders, idle detection  
+6. [`src/tips.cpp`](src/tips.cpp) — grouped tips and rotation  
+7. [`src/autostart.cpp`](src/autostart.cpp) — registry Run key  
+8. [`src/settings.cpp`](src/settings.cpp) — `key=value` persistence  
 
-运行后看任务栏托盘区（可能需要点 `^` 展开隐藏图标）。
+### Memory & pointers (teaching notes)
 
-## 排错
+- Prefer value types, `std::wstring`, `std::optional`, `std::chrono`; no `new` / `delete` in app logic.
+- Passing `&local` to Win32 is stack addresses for the call, not heap ownership.
+- Release `HWND` / `HICON` handles in the same scope or in `WM_DESTROY`.
 
-- **看不到图标**：Windows 11 可能把新图标放进「溢出」区域；检查是否被安全软件拦截。
-- **气泡不弹出**：系统设置里通知权限要允许；托盘气泡在部分版本上展示较弱，但程序仍会写入托盘通知。
-- **自启动无效**：不要移动 exe 后再依赖旧路径；移动后请重新勾选「开机自启动」。
+## Troubleshooting
 
-## 参考
+| Issue | What to try |
+|-------|-------------|
+| No tray icon | Windows 11 overflow tray (`^`); check security software |
+| No toast | Settings → Notifications → allow **健康建议** |
+| Autostart broken after move | Re-enable autostart after moving the `.exe` |
 
-- [Microsoft NotificationIcon 示例](https://learn.microsoft.com/en-us/windows/win32/shell/samples-notificationicon)
-- [通知区域](https://learn.microsoft.com/en-us/windows/win32/shell/notification-area)
-- [《中国居民膳食指南（2022）》平衡膳食八准则](https://dg.cnsoc.org/article/04/J4-AsD_DR3OLQMnHG0-jZA.html)
-- [世界卫生组织：身体活动建议](https://www.who.int/news-room/fact-sheets/detail/physical-activity)
-- [世界卫生组织：健康饮食](https://www.who.int/news-room/fact-sheets/detail/healthy-diet)
+## License
+
+[MIT](LICENSE) — Copyright (c) Zhou fan（周凡）
+
+## References
+
+- [NotificationIcon sample](https://learn.microsoft.com/en-us/windows/win32/shell/samples-notificationicon)
+- [Notification area](https://learn.microsoft.com/en-us/windows/win32/shell/notification-area)
+- [中国居民膳食指南（2022）](https://dg.cnsoc.org/article/04/J4-AsD_DR3OLQMnHG0-jZA.html)
+- [WHO physical activity](https://www.who.int/news-room/fact-sheets/detail/physical-activity)
+- [WHO healthy diet](https://www.who.int/news-room/fact-sheets/detail/healthy-diet)
